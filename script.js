@@ -15,6 +15,7 @@ function initGame() {
     secretNumber = Math.floor(Math.random() * (maxRange - minRange + 1)) + minRange;
     attempts = 0;
     gameActive = true;
+    currentGameAttempts = [];
     attemptsSpan.textContent = attempts;
     messageDiv.textContent = '';
     guessInput.value = '';
@@ -48,6 +49,8 @@ function makeGuess() {
     gameActive = false;
     guessInput.disabled = true;
     submitBtn.disabled = true;
+    saveGameToHistory();
+    loadAndDisplayHistory();
 }
     guessInput.value = '';
 }
@@ -83,7 +86,50 @@ function changeDifficulty(range) {
     
     initGame();
 }
+function saveGameToHistory() {
+    const gameHistory = JSON.parse(localStorage.getItem('gameHistory') || '[]');
+    const gameData = {
+        attempts: attempts,
+        range: `${minRange}-${maxRange}`,
+        secretNumber: secretNumber,
+        date: new Date().toISOString(),
+        completed: true,
+        attemptsList: currentGameAttempts
+    };
+    gameHistory.push(gameData);
+    localStorage.setItem('gameHistory', JSON.stringify(gameHistory));
+}
 
+function loadAndDisplayHistory() {
+    const gameHistory = JSON.parse(localStorage.getItem('gameHistory') || '[]');
+    historyDiv.innerHTML = '';
+    
+    if (gameHistory.length === 0) {
+        historyDiv.innerHTML = '<p>Zatím jsi nehrál žádnou hru.</p>';
+        return;
+    }
+    
+    gameHistory.reverse().forEach((game) => {
+        const historyItem = document.createElement('div');
+        const date = new Date(game.date);
+        const dateStr = date.toLocaleDateString('cs-CZ', { 
+            day: 'numeric', 
+            month: 'numeric', 
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        
+        historyItem.innerHTML = `
+            <div>
+                <div>${dateStr}</div>
+                <div>Rozsah: ${game.range} | Číslo: ${game.secretNumber} | Pokusy: ${game.attempts}</div>
+            </div>
+        `;
+        
+        historyDiv.appendChild(historyItem);
+    });
+}
 difficultyBtns.forEach(btn => {
     btn.addEventListener('click', (e) => {
         const range = e.target.getAttribute('data-range');
@@ -92,4 +138,6 @@ difficultyBtns.forEach(btn => {
 });
 
 difficultyBtns[1].classList.add('active');
+let currentGameAttempts = [];
+const historyDiv = document.getElementById('history');
 initGame();
