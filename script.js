@@ -7,6 +7,9 @@ const guessInput = document.getElementById('guessInput');
 const submitBtn = document.getElementById('submitBtn');
 const messageDiv = document.getElementById('message');
 const attemptsSpan = document.getElementById('attempts');
+const rangeMinSpan = document.getElementById('rangeMin');
+const rangeMaxSpan = document.getElementById('rangeMax');
+const difficultyBtns = document.querySelectorAll('.difficulty-btn');
 
 function initGame() {
     secretNumber = Math.floor(Math.random() * (maxRange - minRange + 1)) + minRange;
@@ -63,4 +66,30 @@ let gameActive = true;
 const resetBtn = document.getElementById('resetBtn');
 submitBtn.addEventListener('click', makeGuess);
 resetBtn.addEventListener('click', initGame);
+guessInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        makeGuess();
+    }
+});
+function changeDifficulty(range) {
+    const [min, max] = range.split('-').map(Number);
+    minRange = min;
+    maxRange = max;
+    rangeMinSpan.textContent = min;
+    rangeMaxSpan.textContent = max;
+    
+    difficultyBtns.forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    initGame();
+}
+
+difficultyBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        const range = e.target.getAttribute('data-range');
+        changeDifficulty(range);
+    }); 
+});
+
+difficultyBtns[1].classList.add('active');
 initGame();
