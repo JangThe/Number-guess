@@ -18,7 +18,14 @@ function initGame() {
 }
 
 function makeGuess() {
-    const guess = parseInt(guessInput.value);
+    const validation = validateInput(guessInput.value);
+    
+    if (!validation.valid) {
+        messageDiv.textContent = validation.message;
+        return;
+    }
+    
+    const guess = validation.number;
     attempts++;
     attemptsSpan.textContent = attempts;
     
@@ -31,6 +38,16 @@ function makeGuess() {
     }
     
     guessInput.value = '';
+}
+function validateInput(value) {
+    const num = parseInt(value);
+    if (isNaN(num)) {
+        return { valid: false, message: 'Zadej prosím platné číslo!' };
+    }
+    if (num < minRange || num > maxRange) {
+        return { valid: false, message: `Číslo musí být mezi ${minRange} a ${maxRange}!` };
+    }
+    return { valid: true, number: num };
 }
 
 submitBtn.addEventListener('click', makeGuess);
