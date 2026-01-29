@@ -10,6 +10,8 @@ const attemptsSpan = document.getElementById('attempts');
 const rangeMinSpan = document.getElementById('rangeMin');
 const rangeMaxSpan = document.getElementById('rangeMax');
 const difficultyBtns = document.querySelectorAll('.difficulty-btn');
+const totalGamesSpan = document.getElementById('totalGames');
+const bestScoreSpan = document.getElementById('bestScore');
 
 function initGame() {
     secretNumber = Math.floor(Math.random() * (maxRange - minRange + 1)) + minRange;
@@ -22,6 +24,8 @@ function initGame() {
     guessInput.disabled = false;
     submitBtn.disabled = false;
     console.log('Tajné číslo:', secretNumber);
+    loadAndDisplayHistory();
+
 }
 
 function makeGuess() {
@@ -50,7 +54,7 @@ function makeGuess() {
     guessInput.disabled = true;
     submitBtn.disabled = true;
     saveGameToHistory();
-    loadAndDisplayHistory();
+    updateStats();
 }
     guessInput.value = '';
 }
@@ -99,7 +103,17 @@ function saveGameToHistory() {
     gameHistory.push(gameData);
     localStorage.setItem('gameHistory', JSON.stringify(gameHistory));
 }
-
+function updateStats() {
+    const gameHistory = JSON.parse(localStorage.getItem('gameHistory') || '[]');
+    const completedGames = gameHistory.filter(game => game.completed);
+    
+    totalGamesSpan.textContent = completedGames.length;
+    
+    if (completedGames.length > 0) {
+        const bestScore = Math.min(...completedGames.map(game => game.attempts));
+        bestScoreSpan.textContent = bestScore;
+    }
+}
 function loadAndDisplayHistory() {
     const gameHistory = JSON.parse(localStorage.getItem('gameHistory') || '[]');
     historyDiv.innerHTML = '';
@@ -130,6 +144,10 @@ function loadAndDisplayHistory() {
         historyDiv.appendChild(historyItem);
     });
 }
+function loadStats() {
+    updateStats();
+    loadAndDisplayHistory();
+}
 difficultyBtns.forEach(btn => {
     btn.addEventListener('click', (e) => {
         const range = e.target.getAttribute('data-range');
@@ -140,4 +158,7 @@ difficultyBtns.forEach(btn => {
 difficultyBtns[1].classList.add('active');
 let currentGameAttempts = [];
 const historyDiv = document.getElementById('history');
-initGame();
+window.addEventListener('load', () => {
+    initGame();
+    loadStats();
+});
